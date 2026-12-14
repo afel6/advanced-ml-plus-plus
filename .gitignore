@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data caches (downloaded at runtime in Colab)
+data/
+*.pt
+*.pth
+
+# OS
+.DS_Store
+Thumbs.db
