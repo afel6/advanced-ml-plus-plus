@@ -1,6 +1,7 @@
 """Tests for calibration (ECE), Wilson CI, threshold tuning, ensemble intervals, CNN+, and Grad-CAM."""
 
 import numpy as np
+import pytest
 import torch
 from torchvision import transforms
 
@@ -9,6 +10,7 @@ from advanced_ml.metrics import (
     expected_calibration_error,
     permutation_importance_fn,
     select_best_threshold,
+    split_conformal_intervals,
     wilson_ci,
 )
 from advanced_ml.models import (
@@ -66,6 +68,20 @@ def test_ensemble_prediction_intervals():
     assert np.allclose(res["mean"], [11.0, 21.0, 31.0])
     assert np.isclose(res["coverage"], 2.0 / 3.0)
     assert res["mean_width"] > 0.0
+
+
+def test_split_conformal_intervals_finite_sample_quantile():
+    rng = np.random.default_rng(123)
+    y_val = rng.normal(0.0, 2.0, size=206)
+    val_pred = np.zeros_like(y_val)
+    y_test = rng.normal(0.0, 2.0, size=206)
+    test_pred = np.zeros_like(y_test)
+
+    res = split_conformal_intervals(y_val, val_pred, test_pred, y_test=y_test, alpha=0.05)
+    expected_q = np.ceil((206 + 1) * 0.95) / 206
+    assert np.isclose(res["q_level"], expected_q)
+    assert res["mean_width"] == pytest.approx(2.0 * res["q_hat"])
+    assert 0.85 <= res["coverage"] <= 1.0
 
 
 def test_permutation_importance_ranks_signal_above_noise():

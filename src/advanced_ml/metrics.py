@@ -166,6 +166,44 @@ def ensemble_prediction_intervals(
     return out
 
 
+def split_conformal_intervals(
+    y_val: np.ndarray,
+    val_pred: np.ndarray,
+    test_pred: np.ndarray,
+    y_test: np.ndarray | None = None,
+    alpha: float = 0.05,
+) -> dict[str, np.ndarray | float]:
+    """Finite-sample split-conformal prediction intervals calibrated strictly on validation.
+
+    Uses the finite-sample conformal quantile level ceil((n_val + 1) * (1 - alpha)) / n_val
+    (Lei et al., 2018; Vovk et al., 2005) under an exchangeability assumption.
+    """
+    if not (0.0 < alpha < 1.0):
+        raise ValueError("alpha must lie in (0, 1).")
+    cal_residuals = np.abs(np.asarray(y_val, dtype=float) - np.asarray(val_pred, dtype=float))
+    n_cal = len(cal_residuals)
+    if n_cal < 1:
+        raise ValueError("Validation calibration set must be non-empty.")
+    q_level = min(1.0, float(np.ceil((n_cal + 1) * (1.0 - alpha)) / n_cal))
+    q_hat = float(np.quantile(cal_residuals, q_level, method="higher"))
+
+    tp = np.asarray(test_pred, dtype=float)
+    lower = tp - q_hat
+    upper = tp + q_hat
+    out: dict[str, np.ndarray | float] = {
+        "alpha": float(alpha),
+        "q_level": q_level,
+        "q_hat": q_hat,
+        "lower": lower,
+        "upper": upper,
+        "mean_width": float(np.mean(upper - lower)),
+    }
+    if y_test is not None:
+        yt = np.asarray(y_test, dtype=float)
+        out["coverage"] = float(np.mean((yt >= lower) & (yt <= upper)))
+    return out
+
+
 def permutation_importance_fn(
     score_fn: Callable[[np.ndarray, np.ndarray], float],
     X: np.ndarray,

@@ -29,7 +29,7 @@ Executed end-to-end on Google Colab **Tesla T4 GPU** (`PyTorch 2.14.1+cu130`, `P
 | **2. Concrete ANN+** | UCI 165 (1,030×8 → 16) | 3-Seed Ensemble (`ANN+_128_128_64_Huber5`) | RMSE `4.964 MPa`, R² `0.9077` | **RMSE `4.175 MPa`, R² `0.9360`, Cov `96.6%` (val-cal)** |
 | **3. Ionosphere SVM+** | UCI 52 (351×34, binary) | `RBF-SVM (C=0.5, scale, balanced)` | BalAcc `0.9489`, Acc `0.9571` | **Acc `0.9859` `[0.924, 0.998]`, BalAcc `0.9800`** |
 | **4. MNIST CNN+** | Stratified 10k (6k/2k/2k) | `CNN+_Aug_LS0.05` (140,778 params) | Acc `0.9930`, ECE `0.0465` | **Std Acc `0.9905`, TTA `0.9900`, ECE `0.0425`** |
-| **5. Frozen-Feature+** | Same MNIST 10k splits | 128-d Frozen `CNN+` Embeddings | Best Val: RBF-SVM (`0.9945`) | **Best Test: ANN & LogReg (`0.9900`)** |
+| **5. Frozen-Feature+** | Same MNIST 10k splits | 128-d Frozen `CNN+` Embeddings | Val-Selected: RBF-SVM (`0.9945`) | **Val-Sel SVM `0.9890`** *(pre-specified heads: ANN & LogReg `0.9900`, RF `0.9885`)* |
 
 ### Key Honest Takeaways (Including vs. `standard-ml` Reference)
 - **What helped:** Civil-engineering mix ratios + `log1p(Age)` + Huber loss (`δ = 5`) improved Concrete test RMSE (`4.175` vs. `4.238 MPa` standard) and R² (`0.9360` vs. `0.9341`); balanced RBF-SVM (`C=0.5`) reached `0.9859` test accuracy on Ionosphere (vs. `0.9437` standard, though Wilson 95% CIs overlap at $n_{\text{test}}=71$); digit-safe augmentation + label smoothing improved MNIST test accuracy (`0.9905` vs. `0.9895` standard); a `0.68 s` Logistic Regression probe on frozen CNN+ features matched `0.9900` test accuracy.

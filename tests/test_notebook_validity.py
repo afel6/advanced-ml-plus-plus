@@ -64,11 +64,40 @@ def test_all_code_cells_parse_and_obey_no_cv_and_separation_rules():
             assert token not in src, f"Forbidden separation token '{token}' found in code cell {idx}"
 
 
+def test_notebook_execution_counts_outputs_and_required_sections():
+    nb = _load_notebook()
+    cells = nb["cells"]
+    # No empty trailing cell
+    assert "".join(cells[-1]["source"]).strip() != ""
+
+    # Cover placeholders in title cell
+    title_md = "".join(cells[0]["source"])
+    for ph in ("[Full Name]", "[Student ID]", "[Section]"):
+        assert ph in title_md, f"Missing editable placeholder {ph} in notebook Cell 0"
+
+    # Sequential execution counts 1..N, non-empty outputs, zero error outputs
+    code_cells = [c for c in cells if c["cell_type"] == "code"]
+    counts = [c.get("execution_count") for c in code_cells]
+    assert counts == list(range(1, len(code_cells) + 1)), f"Non-sequential counts: {counts}"
+    for idx, c in enumerate(code_cells, start=1):
+        outs = c.get("outputs", [])
+        assert len(outs) > 0, f"Code cell {idx} has no embedded output"
+        err_outs = [o for o in outs if o.get("output_type") == "error"]
+        assert len(err_outs) == 0, f"Code cell {idx} contains error output"
+
+    # Required sections present across markdown cells
+    all_md = "\n".join("".join(c["source"]) for c in cells if c["cell_type"] == "markdown").lower()
+    for heading in ("task 1", "task 2", "task 3", "task 4", "task 5", "task 6", "references"):
+        assert heading in all_md, f"Missing required section '{heading}' in notebook"
+
+
 def test_report_md_and_pdf_have_no_repo_links_and_valid_pdf_header():
     root = NB_PATH.parent
     report_md = (root / "REPORT.md").read_text(encoding="utf-8").lower()
     assert "github.com" not in report_md
     assert "colab.research.google.com" not in report_md
+    assert "http://" not in report_md
+    assert "https://" not in report_md
     assert "pending standard-ml" not in report_md
 
     report_pdf = root / "REPORT.pdf"
