@@ -77,11 +77,11 @@ def test_notebook_execution_counts_outputs_and_required_sections():
 
     # Author name, ID, and section placeholder in title cell (zero leftover other student info)
     title_md = "".join(cells[0]["source"])
-    assert "Abdalraouf Alkabir" in title_md
-    assert "2309015482" in title_md
+    assert "Mohamed bendardf" in title_md
+    assert "229912053" in title_md
     assert "[INSERT_ACTUAL_SECTION_BEFORE_EXPORT]" in title_md
-    assert "Mohamed bendardf" not in title_md
-    assert "229912053" not in title_md
+    assert "Abdalraouf Alkabir" not in title_md
+    assert "2309015482" not in title_md
     assert "[Full Name]" not in title_md
     assert "[Student ID]" not in title_md
 
@@ -104,11 +104,11 @@ def test_notebook_execution_counts_outputs_and_required_sections():
 def test_report_md_and_pdf_have_no_repo_links_and_valid_pdf_header():
     root = NB_PATH.parent
     report_md_raw = (root / "REPORT.md").read_text(encoding="utf-8")
-    assert "Abdalraouf Alkabir" in report_md_raw
-    assert "2309015482" in report_md_raw
+    assert "Mohamed bendardf" in report_md_raw
+    assert "229912053" in report_md_raw
     assert "[INSERT_ACTUAL_SECTION_BEFORE_EXPORT]" in report_md_raw
-    assert "Mohamed bendardf" not in report_md_raw
-    assert "229912053" not in report_md_raw
+    assert "Abdalraouf Alkabir" not in report_md_raw
+    assert "2309015482" not in report_md_raw
     assert "[Full Name]" not in report_md_raw
     assert "[Student ID]" not in report_md_raw
 

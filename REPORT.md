@@ -1,7 +1,7 @@
 # ADVANCED-ML-PLUS-PLUS — Complete COE305 Assignment II Core + Beyond-the-Requirements Report
 
-**Student:** `Abdalraouf Alkabir`  
-**Student ID:** `2309015482`  
+**Student:** `Mohamed bendardf`  
+**Student ID:** `229912053`  
 **Section:** `[INSERT_ACTUAL_SECTION_BEFORE_EXPORT]`  
 **Course:** COE305 — Machine Learning (Individual Deliverable: Complete Core Assignment II + Advanced Extensions)  
 **Submission Files:** (1) `Advanced_ML_Plus_Plus.ipynb` (executed with embedded outputs, 10/10 code cells) and (2) `REPORT.pdf` (this standalone report)  
