@@ -42,7 +42,11 @@ def test_prespecified_design_appears_before_first_code_cell():
     assert first_cell["cell_type"] == "markdown"
     text = "".join(first_cell["source"]).lower()
     assert "pre-specified experimental design" in text
-    assert "no-cross-validation" in text or "no cross-validation" in text
+    assert (
+        "no-cross-validation" in text
+        or "no cross-validation" in text
+        or "zero cross-validation" in text
+    )
 
 
 def test_all_code_cells_parse_and_obey_no_cv_and_separation_rules():
@@ -90,7 +94,7 @@ def test_notebook_execution_counts_outputs_and_required_sections():
 
     # Required sections present across markdown cells
     all_md = "\n".join("".join(c["source"]) for c in cells if c["cell_type"] == "markdown").lower()
-    for heading in ("task 1", "task 2", "task 3", "task 4", "task 5", "task 6", "references"):
+    for heading in ("task 1", "task 2", "task 3", "references"):
         assert heading in all_md, f"Missing required section '{heading}' in notebook"
 
 

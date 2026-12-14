@@ -394,3 +394,239 @@ def compute_gradcam(
     finally:
         h_fwd.remove()
         h_bwd.remove()
+
+
+def _make_activation(name: str) -> nn.Module:
+    key = name.lower()
+    if key == "relu":
+        return nn.ReLU()
+    if key == "sigmoid":
+        return nn.Sigmoid()
+    if key == "tanh":
+        return nn.Tanh()
+    if key == "silu":
+        return nn.SiLU()
+    raise ValueError(f"Unsupported activation: {name}")
+
+
+class CoreTabularMLP(nn.Module):
+    """Assignment II core MLP supporting ReLU/Sigmoid/Tanh and configurable dropout."""
+
+    def __init__(
+        self,
+        in_features: int,
+        out_features: int,
+        hidden_dims: Sequence[int] = (64, 64),
+        activation: str = "relu",
+        dropout: float = 0.0,
+    ) -> None:
+        super().__init__()
+        layers: list[nn.Module] = []
+        prev = in_features
+        for h in hidden_dims:
+            layers.append(nn.Linear(prev, h))
+            layers.append(_make_activation(activation))
+            if dropout > 0.0:
+                layers.append(nn.Dropout(dropout))
+            prev = h
+        layers.append(nn.Linear(prev, out_features))
+        self.net = nn.Sequential(*layers)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.net(x)
+
+
+def count_trainable_params(model: nn.Module) -> int:
+    """Return total number of trainable scalar parameters."""
+    return int(sum(p.numel() for p in model.parameters() if p.requires_grad))
+
+
+def train_core_mlp(
+    X_train: np.ndarray,
+    y_train: np.ndarray,
+    X_val: np.ndarray,
+    y_val: np.ndarray,
+    task: str,
+    out_features: int,
+    hidden_dims: Sequence[int] = (64, 64),
+    activation: str = "relu",
+    dropout: float = 0.0,
+    lr: float = 1e-3,
+    batch_size: int = 64,
+    epochs: int = 80,
+    patience: int = 15,
+    device: str = "cpu",
+) -> tuple[CoreTabularMLP, dict[str, list[float]]]:
+    """Train CoreTabularMLP with Adam + ReduceLROnPlateau, logging train/val loss, acc, and LR."""
+    model = CoreTabularMLP(
+        in_features=X_train.shape[1],
+        out_features=out_features,
+        hidden_dims=hidden_dims,
+        activation=activation,
+        dropout=dropout,
+    ).to(device)
+
+    is_clf = task == "classification"
+    criterion: nn.Module = nn.CrossEntropyLoss() if is_clf else nn.MSELoss()
+    optimizer = torch.optim.Adam(model.parameters(), lr=lr)
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+        optimizer, mode="min", factor=0.5, patience=5
+    )
+
+    y_tr_t = (
+        torch.tensor(y_train, dtype=torch.long)
+        if is_clf
+        else torch.tensor(y_train, dtype=torch.float32).unsqueeze(1)
+    )
+    y_va_t = (
+        torch.tensor(y_val, dtype=torch.long, device=device)
+        if is_clf
+        else torch.tensor(y_val, dtype=torch.float32, device=device).unsqueeze(1)
+    )
+    X_va_t = torch.tensor(X_val, dtype=torch.float32, device=device)
+    loader = DataLoader(
+        TensorDataset(torch.tensor(X_train, dtype=torch.float32), y_tr_t),
+        batch_size=batch_size,
+        shuffle=True,
+    )
+
+    history: dict[str, list[float]] = {
+        "train_loss": [],
+        "val_loss": [],
+        "train_acc": [],
+        "val_acc": [],
+        "lr": [],
+    }
+    best_val_loss = float("inf")
+    best_state = copy.deepcopy(model.state_dict())
+    no_improve = 0
+
+    for _ in range(epochs):
+        model.train()
+        tr_loss_sum, tr_correct, tr_n = 0.0, 0, 0
+        for xb, yb in loader:
+            xb, yb = xb.to(device), yb.to(device)
+            optimizer.zero_grad()
+            out = model(xb)
+            loss = criterion(out, yb)
+            loss.backward()
+            optimizer.step()
+            tr_loss_sum += float(loss.item()) * len(xb)
+            tr_n += len(xb)
+            if is_clf:
+                tr_correct += int((out.argmax(dim=1) == yb).sum().item())
+
+        train_loss = tr_loss_sum / tr_n
+        train_acc = (tr_correct / tr_n) if is_clf else 0.0
+
+        model.eval()
+        with torch.no_grad():
+            va_out = model(X_va_t)
+            val_loss = float(criterion(va_out, y_va_t).item())
+            val_acc = float((va_out.argmax(dim=1) == y_va_t).float().mean().item()) if is_clf else 0.0
+
+        history["train_loss"].append(train_loss)
+        history["val_loss"].append(val_loss)
+        history["train_acc"].append(train_acc)
+        history["val_acc"].append(val_acc)
+        history["lr"].append(float(optimizer.param_groups[0]["lr"]))
+
+        scheduler.step(val_loss)
+        if val_loss < best_val_loss - 1e-6:
+            best_val_loss = val_loss
+            best_state = copy.deepcopy(model.state_dict())
+            no_improve = 0
+        else:
+            no_improve += 1
+            if no_improve >= patience:
+                break
+
+    model.load_state_dict(best_state)
+    return model, history
+
+
+class CoreScratchCNN(nn.Module):
+    """Assignment II scratch CNN: Conv(3x3, same, stride=1)->ReLU->MaxPool(2x2, stride=2) blocks + GAP + ANN(64) + 10."""
+
+    def __init__(self, filters: Sequence[int] = (16, 32), num_classes: int = 10) -> None:
+        super().__init__()
+        self.filters = tuple(filters)
+        self.blocks = nn.ModuleList()
+        in_ch = 1
+        for out_ch in self.filters:
+            self.blocks.append(
+                nn.Sequential(
+                    nn.Conv2d(in_ch, out_ch, kernel_size=3, stride=1, padding=1),
+                    nn.ReLU(inplace=True),
+                    nn.MaxPool2d(kernel_size=2, stride=2),
+                )
+            )
+            in_ch = out_ch
+        self.gap = nn.AdaptiveAvgPool2d(1)
+        self.head_fc1 = nn.Linear(in_ch, 64)
+        self.head_relu = nn.ReLU(inplace=True)
+        self.head_out = nn.Linear(64, num_classes)
+
+    def extract_features(self, x: torch.Tensor) -> torch.Tensor:
+        h = x
+        for blk in self.blocks:
+            h = blk(h)
+        return self.gap(h).flatten(1)
+
+    def extract_feature_maps(self, x: torch.Tensor) -> list[torch.Tensor]:
+        """Return post-ReLU conv feature maps from each block for visualization."""
+        maps: list[torch.Tensor] = []
+        h = x
+        for blk in self.blocks:
+            h_conv = blk[1](blk[0](h))
+            maps.append(h_conv.detach())
+            h = blk[2](h_conv)
+        return maps
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        feats = self.extract_features(x)
+        return self.head_out(self.head_relu(self.head_fc1(feats)))
+
+    def layer_summary(self, input_shape: tuple[int, int, int] = (1, 28, 28)) -> list[dict[str, str | int]]:
+        """Compute exact layer-by-layer output shapes and trainable parameter counts."""
+        rows: list[dict[str, str | int]] = []
+        x = torch.zeros((1, *input_shape))
+        rows.append({"layer": "Input", "output_shape": str(tuple(x.shape[1:])), "params": 0})
+        h = x
+        for idx, blk in enumerate(self.blocks, start=1):
+            h = blk[0](h)
+            rows.append(
+                {
+                    "layer": f"Block {idx} Conv2d (3x3, pad=1, s=1)",
+                    "output_shape": str(tuple(h.shape[1:])),
+                    "params": count_trainable_params(blk[0]),
+                }
+            )
+            h = blk[1](h)
+            h = blk[2](h)
+            rows.append(
+                {
+                    "layer": f"Block {idx} ReLU + MaxPool2d (2x2, s=2)",
+                    "output_shape": str(tuple(h.shape[1:])),
+                    "params": 0,
+                }
+            )
+        h = self.gap(h).flatten(1)
+        rows.append({"layer": "GlobalAvgPool2d (Flatten)", "output_shape": str(tuple(h.shape[1:])), "params": 0})
+        h = self.head_relu(self.head_fc1(h))
+        rows.append(
+            {
+                "layer": "Dense(64) + ReLU",
+                "output_shape": str(tuple(h.shape[1:])),
+                "params": count_trainable_params(self.head_fc1),
+            }
+        )
+        h = self.head_out(h)
+        rows.append(
+            {
+                "layer": "Output Dense(10) -> Softmax",
+                "output_shape": str(tuple(h.shape[1:])),
+                "params": count_trainable_params(self.head_out),
+            }
+        )
+        return rows

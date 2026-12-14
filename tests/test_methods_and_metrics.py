@@ -14,9 +14,12 @@ from advanced_ml.metrics import (
     wilson_ci,
 )
 from advanced_ml.models import (
+    CoreScratchCNN,
+    CoreTabularMLP,
     MNISTConvNet,
     build_digit_safe_augmentation,
     compute_gradcam,
+    count_trainable_params,
     mixup_batch,
     tta_predict_proba,
 )
@@ -125,3 +128,22 @@ def test_mnist_cnn_mixup_tta_and_gradcam():
     cam = compute_gradcam(model, x[:1], target_class=2)
     assert cam.shape == (28, 28)
     assert float(cam.min()) >= 0.0 and float(cam.max()) <= 1.0
+
+
+def test_core_ann_activations_and_core_cnn_1_3_shapes_and_params():
+    for act in ("relu", "sigmoid", "tanh"):
+        mlp = CoreTabularMLP(16, 7, hidden_dims=(64, 64), activation=act, dropout=0.3)
+        out = mlp(torch.randn(4, 16))
+        assert out.shape == (4, 7)
+        assert count_trainable_params(mlp) == 5703
+
+    expected_params = {(16, 32): 7562, (16, 32, 64): 28106, (32, 64): 23626}
+    x = torch.randn(2, 1, 28, 28)
+    for flt, exp_p in expected_params.items():
+        cnn = CoreScratchCNN(filters=flt)
+        assert count_trainable_params(cnn) == exp_p
+        assert cnn(x).shape == (2, 10)
+        assert cnn.extract_features(x).shape == (2, flt[-1])
+        fmaps = cnn.extract_feature_maps(x)
+        assert len(fmaps) == len(flt)
+        assert len(cnn.layer_summary()) >= 2 * len(flt) + 3

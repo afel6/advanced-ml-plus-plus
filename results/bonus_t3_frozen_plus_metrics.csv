@@ -1,0 +1,5 @@
+head,val_acc,test_acc,train_time_s
+Bonus Frozen+ RBF-SVM (C=1.0),0.9945,0.989,0.3436167400004706
+Bonus Frozen+ ANN (MLP 128),0.994,0.99,4.187103858000228
+Bonus Frozen+ Logistic Regression (C=0.1),0.9935,0.99,0.14148066000052495
+Bonus Frozen+ Random Forest (d=15),0.991,0.9885,8.26008617000025

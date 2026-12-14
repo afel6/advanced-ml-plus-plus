@@ -1,0 +1,11 @@
+task,val_selected,test_metric
+T1 Dry Bean (Core ANN),ANN 5,"Acc=0.9266, Macro-F1=0.9364"
+T1 Dry Bean (Bonus ANN+),3-Seed Ensemble (ANN+_128_64_CE),"Acc=0.9251, Macro-F1=0.9363, ECE=0.0138"
+T2 Concrete (Core ANN),ANN 5,"RMSE=4.869, MAE=3.542, R2=0.9129"
+T2 Concrete (Bonus ANN+),3-Seed Ensemble (ANN+_128_128_64_Huber5),"RMSE=4.192, R2=0.9355, Split-Conformal Cov=0.976 (W=20.80)"
+T3 Ionosphere (Core SVM),"RBF (C=1, scale)","Acc=0.9577, BalAcc=0.9491, F1=0.9677"
+T3 Ionosphere (Bonus SVM+),rbf_C0.5_cwbalanced,"Acc=0.9859 [0.924, 0.998], BalAcc=0.9800"
+T4 MNIST (Core CNN),CNN 2,"Acc=0.9590, Macro-F1=0.9589"
+T4 MNIST (Bonus CNN+),CNN+_Aug_LS0.05,"Std Acc=0.9905, TTA Acc=0.9900, ECE=0.0425"
+T5 Frozen Core CNN Heads,Core RBF-SVM (C=10.0),Val-Selected Test Acc=0.9685
+T5 Frozen Bonus CNN+ Heads,Bonus Frozen+ RBF-SVM (C=1.0),Val-Selected Test Acc=0.9890
