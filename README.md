@@ -31,9 +31,9 @@ Executed end-to-end on Google Colab **Tesla T4 GPU** (`PyTorch 2.14.1+cu130`, `P
 | **4. MNIST CNN+** | Stratified 10k (6k/2k/2k) | `CNN+_Aug_LS0.05` (140,778 params) | Acc `0.9930`, ECE `0.0465` | **Std Acc `0.9905`, TTA `0.9900`, ECE `0.0425`** |
 | **5. Frozen-Feature+** | Same MNIST 10k splits | 128-d Frozen `CNN+` Embeddings | Best Val: RBF-SVM (`0.9945`) | **Best Test: ANN & LogReg (`0.9900`)** |
 
-### Key Honest Takeaways
-- **What helped:** Civil-engineering mix ratios + `log1p(Age)` + Huber loss (`δ = 5`) cut Concrete validation RMSE from `5.346` to `4.964 MPa` (`4.175 MPa` test); digit-safe augmentation + label smoothing cut MNIST validation error by 36% (`0.9890 → 0.9930`); a `0.68 s` Logistic Regression probe on frozen CNN+ features hit `99.00%` test accuracy.
-- **What did not help:** Label smoothing degraded Dry Bean ECE (`0.0134 → 0.0538+`); raw 3-seed spread under-covered Concrete targets (`33.0%`) until recalibrated on validation (`96.6%`); Mixup (`α = 0.2`) and 5-shift TTA did not beat single-pass `CNN+_Aug_LS0.05` on MNIST test accuracy.
+### Key Honest Takeaways (Including vs. `standard-ml` Reference)
+- **What helped:** Civil-engineering mix ratios + `log1p(Age)` + Huber loss (`δ = 5`) improved Concrete test RMSE (`4.175` vs. `4.238 MPa` standard) and R² (`0.9360` vs. `0.9341`); balanced RBF-SVM (`C=0.5`) reached `0.9859` test accuracy on Ionosphere (vs. `0.9437` standard, though Wilson 95% CIs overlap at $n_{\text{test}}=71$); digit-safe augmentation + label smoothing improved MNIST test accuracy (`0.9905` vs. `0.9895` standard); a `0.68 s` Logistic Regression probe on frozen CNN+ features matched `0.9900` test accuracy.
+- **What did not help:** Dry Bean ANN+ trailed `standard-ml` slightly on test (`0.9251` vs. `0.9266`) while achieving tight calibration (`ECE = 0.0138`); label smoothing degraded Dry Bean ECE (`0.0134 → 0.0538+`); raw 3-seed spread under-covered Concrete targets (`33.0%`) until recalibrated on validation (`96.6%`); Mixup (`α = 0.2`) and 5-shift TTA did not beat single-pass `CNN+_Aug_LS0.05` on MNIST test accuracy.
 
 ---
 

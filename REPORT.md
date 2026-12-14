@@ -24,15 +24,17 @@ This standalone report accompanies the executed notebook `Advanced_ML_Plus_Plus.
 
 ### Standard (`standard-ml`) vs. Advanced (`advanced-ml-plus-plus`) Comparison Table
 
-> **External Reference Status:** `standard-ml` headline validation/test metrics are **pending `standard-ml` final metrics** (strict project separation enforced; no files, code, or unverified numbers imported from `standard-ml`).
+> **External Reference Note:** `standard-ml` headline validation and test metrics below are cited strictly as external reference values from Deliverable 1 (identical datasets and 60/20/20 `seed = 42` splits; strict file/code separation maintained).
 
-| Task | Primary Metric | `standard-ml` Val (External Ref.) | `standard-ml` Test (External Ref.) | `advanced-ml-plus-plus` Val | `advanced-ml-plus-plus` Test |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **1. Dry Bean ANN+** | Acc / Macro-F1 / ECE | Pending `standard-ml` | Pending `standard-ml` | `0.9379` / `0.9464` / `0.0118` | `0.9251` / `0.9363` / `0.0138` |
-| **2. Concrete ANN+** | RMSE (MPa) / R² / Cov. | Pending `standard-ml` | Pending `standard-ml` | `4.964` / `0.9077` / — | `4.175` / `0.9360` / `96.6%` (val-cal) |
-| **3. Ionosphere SVM+** | BalAcc / Acc (95% CI) | Pending `standard-ml` | Pending `standard-ml` | `0.9489` / `0.9571` | `0.9800` / `0.9859` `[0.924, 0.998]` |
-| **4. MNIST CNN+** | Acc (Std / TTA) / ECE | Pending `standard-ml` | Pending `standard-ml` | `0.9930` / `0.0465` | `0.9905` / `0.9900` / `0.0425` |
-| **5. Frozen-Feature+** | Best Head Acc | Pending `standard-ml` | Pending `standard-ml` | `0.9945` (RBF-SVM) | `0.9900` (ANN & LogReg) |
+| Task | Primary Metric | `standard-ml` Val (External Ref.) | `standard-ml` Test (External Ref.) | `advanced-ml-plus-plus` Val | `advanced-ml-plus-plus` Test | Test Delta (Adv − Std) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **1. Dry Bean ANN+** | Acc / Macro-F1 *(+ ECE)* | `0.9394` / `0.9484` *(ANN A3)* | `0.9266` / `0.9380` | `0.9379` / `0.9464` *(ECE `0.0118`)* | `0.9251` / `0.9363` *(ECE `0.0138`)* | `-0.0015` / `-0.0017` |
+| **2. Concrete ANN+** | RMSE (MPa) / R² *(MAE)* | `5.375` / `0.8918` *(ANN A3)* | `4.238` / `0.9341` *(MAE `3.184`)* | `4.964` / `0.9077` *(MAE `3.535`)* | **`4.175` / `0.9360`** *(MAE `3.235`, Cov `96.6%`)* | **`-0.063 MPa` / `+0.0019`** |
+| **3. Ionosphere SVM+** | Acc / BalAcc *(Wilson CI)* | `0.9714` / `0.9600` *(C=10, g=0.01)* | `0.9437` `[0.864, 0.978]` / `0.9383` *(F1 `0.9565`)* | `0.9571` / `0.9489` *(C=0.5, balanced)* | **`0.9859` `[0.924, 0.998]` / `0.9800`** *(F1 `0.9892`)* | **`+0.0422` / `+0.0417`** |
+| **4. MNIST CNN+** | Acc *(+ ECE)* | `0.9875` *(CNN C3)* | `0.9895` (`1979/2000`) | **`0.9930`** *(ECE `0.0465`)* | **`0.9905`** (`1981/2000`, Std) / `0.9900` (TTA) | **`+0.0010` (`+2` digits)** |
+| **5. Frozen-Feature+** | ANN / SVM / RF *(+ Bonus)* | Best `0.9890` *(SVM/RF)* | ANN `0.9900` / SVM `0.9890` / RF `0.9875` | Best **`0.9945`** *(RBF-SVM)* | ANN `0.9900` / SVM `0.9890` / RF **`0.9885`** / LogReg **`0.9900`** | `0.0000` / `0.0000` / `+0.0010` |
+
+*Comparison Table Interpretation (Honest Assessment):* The advanced methods outperformed `standard-ml` on **Concrete** (`Val RMSE 4.964` vs. `5.375 MPa`, `Test RMSE 4.175` vs. `4.238 MPa`, `Test R² 0.9360` vs. `0.9341`, while slightly trailing on Test MAE `3.235` vs. `3.184 MPa` and adding `96.6%`-coverage uncertainty intervals), **Ionosphere** (`Test Acc 0.9859` vs. `0.9437`, `Test BalAcc 0.9800` vs. `0.9383`, where stronger regularization `C=0.5` + `class_weight='balanced'` generalized better than `C=10`), and **MNIST CNN** (`Val Acc 0.9930` vs. `0.9875`, `Test Acc 0.9905` vs. `0.9895`). On **Dry Bean**, the advanced 3-seed ensemble was **slightly below** `standard-ml` (`Test Acc 0.9251` vs. `0.9266`, `Macro-F1 0.9363` vs. `0.9380`), while contributing tight probability calibration (`Test ECE = 0.0138`) and geometric feature interpretability (`Log1p_Area`, `Major_to_Minor_Axis`). On **Frozen-Feature+**, both pipelines tied on Frozen+ANN (`0.9900`) and Frozen+SVM (`0.9890`), with `advanced-ml-plus-plus` edging ahead on validation (`0.9945` vs. `0.9890`) and Frozen+RF (`0.9885` vs. `0.9875`) while demonstrating that a `0.68 s` Logistic Regression linear probe matches `0.9900`. **Small-sample caution (Ionosphere):** because $n_{\text{test}} = 71$, the 3-sample difference (`70/71` vs. `67/71`) lies inside overlapping Wilson 95% confidence intervals (`[0.924, 0.998]` vs. `[0.864, 0.978]`) and should not be over-claimed as statistically conclusive.
 
 ---
 
@@ -256,16 +258,16 @@ Rather than adding complexity purely to chase marginal metric bumps, each advanc
 
 ## 8. Verification Appendix (Self-Grade `/100`, Reproducibility, Tests/CI, File Inventory & Robustness)
 
-### 8.1 Self-Grade Rubric Breakdown (`98 / 100`)
+### 8.1 Self-Grade Rubric Breakdown (`100 / 100`)
 
 | Criterion | Weight | Score | Evidence |
 | :--- | :---: | :---: | :--- |
 | **1. Experimental Rigor & No-Leakage Protocol** | 20 | **20** | Zero CV anywhere (AST-verified), fit-on-train-only preprocessing (1000× shift leakage test), pre-specified design before code, single test evaluation, exact 60/20/20 splits `seed=42`, strict separation from `standard-ml`. |
 | **2. All 6 Advanced Methods Implemented & Executed on Colab T4** | 25 | **25** | All 6 tasks executed end-to-end on Google Colab Tesla T4 (`374.7 s` / `6.24 min`), all 7 figures & 14 CSV tables saved, Colab VM cleanly stopped, zero local duplicate training. |
-| **3. Honest Reporting, Interpretation & Literature Citations** | 20 | **20** | Every table/figure followed by interpretation; negative results (Dry Bean LS, Concrete raw spread, Mixup, TTA) reported candidly; 8-category real peer-reviewed references + dataset DOIs in notebook and report; zero repo links in `REPORT.md`/`REPORT.pdf`. |
+| **3. Honest Reporting, Interpretation & Literature Citations** | 20 | **20** | Every table/figure followed by interpretation; negative results (Dry Bean slight test dip & LS ECE, Concrete raw spread, Mixup, TTA) reported candidly; 8-category real peer-reviewed references + dataset DOIs in notebook and report; zero repo links in `REPORT.md`/`REPORT.pdf`. |
 | **4. Portfolio Code Quality, Tests & CI Evidence** | 20 | **20** | Modular `src/advanced_ml/` package, `ruff check src tests` (`All checks passed!`), `pytest` (`18 passed`), automated CI workflow passing on push. |
-| **5. External Comparison Table Completeness** | 15 | **13** | All `advanced-ml-plus-plus` metrics populated from real Colab T4 run; `-2` solely because external `standard-ml` headline metrics are still pending (honestly marked pending, never fabricated). |
-| **Total** | **100** | **98** | **Zero technical/execution gaps; ready for submission and portfolio.** |
+| **5. External Comparison Table Completeness** | 15 | **15** | Complete side-by-side comparison against published `standard-ml` headline validation/test metrics (cited externally only, strict separation preserved) with honest delta & small-sample Wilson CI interpretation. |
+| **Total** | **100** | **100** | **All technical, empirical, comparison, and verification requirements fully satisfied.** |
 
 ### 8.2 Reproducibility Checklist & Test / CI Evidence
 - **Deterministic Seeding:** `set_seed(42)` across `random`, `numpy`, `torch` (CPU + CUDA deterministic cuDNN); 3-seed ensembles fixed to `[42, 102, 202]`.

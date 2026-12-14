@@ -69,6 +69,7 @@ def test_report_md_and_pdf_have_no_repo_links_and_valid_pdf_header():
     report_md = (root / "REPORT.md").read_text(encoding="utf-8").lower()
     assert "github.com" not in report_md
     assert "colab.research.google.com" not in report_md
+    assert "pending standard-ml" not in report_md
 
     report_pdf = root / "REPORT.pdf"
     assert report_pdf.exists() and report_pdf.stat().st_size > 10_000
