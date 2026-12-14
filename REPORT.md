@@ -1,7 +1,7 @@
 # ADVANCED-ML-PLUS-PLUS — Standalone Technical Report
 
-**Student:** `[Full Name]`  
-**Student ID:** `[Student ID]`  
+**Student:** `Mohamed bendardf`  
+**Student ID:** `229912053`  
 **Section:** `[Section]`  
 **Course:** COE305 — Machine Learning (Individual Advanced Deliverable)  
 **Submission Files:** (1) `Advanced_ML_Plus_Plus.ipynb` (executed with embedded outputs) and (2) `REPORT.pdf` (this standalone report)  

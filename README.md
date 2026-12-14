@@ -6,7 +6,7 @@
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-ee4c2c)
 ![Code style: Ruff](https://img.shields.io/badge/linter-ruff-261230)
 
-Portfolio-grade machine learning extension (COE305 deliverable 2 of 2, individual work by **Raouf**) exploring domain feature engineering, uncertainty quantification, calibration (ECE), digit-safe vision augmentation, Test-Time Augmentation (TTA), Grad-CAM explainability, and frozen-representation probing under a **strict zero-leakage, validation-only (no cross-validation) protocol**.
+Portfolio-grade machine learning extension (COE305 deliverable 2 of 2, individual work by **Mohamed bendardf**, ID `229912053`) exploring domain feature engineering, uncertainty quantification, calibration (ECE), digit-safe vision augmentation, Test-Time Augmentation (TTA), Grad-CAM explainability, and frozen-representation probing under a **strict zero-leakage, validation-only (no cross-validation) protocol**.
 
 ---
 
