@@ -1,0 +1,6 @@
+task,primary_val,primary_test
+1. Dry Bean ANN+,Macro-F1=0.9464,"Acc=0.9251, Macro-F1=0.9363, ECE=0.0138"
+2. Concrete ANN+,RMSE=4.964 MPa,"RMSE=4.175 MPa, R2=0.9360, Cov(val-cal)=0.966"
+3. Ionosphere SVM+,BalAcc=0.9489,"Default Acc=0.9859 [0.924, 0.998], Tuned BalAcc=0.9800"
+4. MNIST CNN+,Acc=0.9930,"Std Acc=0.9905, TTA Acc=0.9900, ECE=0.0433"
+5. Frozen-Feature+,Best=RBF-SVM Head (C=1.0) (0.9945),Best Test Acc=0.9890

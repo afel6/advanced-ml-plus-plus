@@ -62,3 +62,14 @@ def test_all_code_cells_parse_and_obey_no_cv_and_separation_rules():
         # Verify strict separation from deliverable 1 / older folder
         for token in FORBIDDEN_SEPARATION_TOKENS:
             assert token not in src, f"Forbidden separation token '{token}' found in code cell {idx}"
+
+
+def test_report_md_and_pdf_have_no_repo_links_and_valid_pdf_header():
+    root = NB_PATH.parent
+    report_md = (root / "REPORT.md").read_text(encoding="utf-8").lower()
+    assert "github.com" not in report_md
+    assert "colab.research.google.com" not in report_md
+
+    report_pdf = root / "REPORT.pdf"
+    assert report_pdf.exists() and report_pdf.stat().st_size > 10_000
+    assert report_pdf.read_bytes()[:5] == b"%PDF-"
