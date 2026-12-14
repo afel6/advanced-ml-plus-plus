@@ -2,7 +2,7 @@
 
 **Student:** `Mohamed bendardf`  
 **Student ID:** `229912053`  
-**Section:** `[INSERT_ACTUAL_SECTION_BEFORE_EXPORT]`  
+**Section:** `3`  
 **Course:** COE305 — Machine Learning (Individual Deliverable: Complete Core Assignment II + Advanced Extensions)  
 **Submission Files:** (1) `Advanced_ML_Plus_Plus.ipynb` (executed with embedded outputs, 10/10 code cells) and (2) `REPORT.pdf` (this standalone report)  
 **Execution Hardware:** Google Colab Tesla T4 GPU (`PyTorch 2.14.1+cu130`, `Python 3.13.18`)  

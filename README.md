@@ -25,7 +25,7 @@ Complete COE305 Assignment II Core **plus** Beyond-the-Requirements (`+`) machin
 ## Two Self-Contained Submission Files (`submission/`)
 
 1. **`submission/Advanced_ML_Plus_Plus.ipynb`** — Executed on Google Colab Tesla T4 (`10/10` code cells sequentially numbered `1..10`, all outputs and plots embedded, self-contained Cell 1 Colab bootstrap).
-2. **`submission/REPORT.pdf`** — Standalone report with cover page (`Mohamed bendardf`, `229912053`, `[INSERT_ACTUAL_SECTION_BEFORE_EXPORT]`), 100% Assignment II compliance matrix, all Core + Bonus tables (including Macro Precision & Macro Recall) and 10 embedded figures, exact split-conformal analysis, honest negative results, and zero repo/HTTP links.
+2. **`submission/REPORT.pdf`** — Standalone report with cover page (`Mohamed bendardf`, `229912053`, Section `3`), 100% Assignment II compliance matrix, all Core + Bonus tables (including Macro Precision & Macro Recall) and 10 embedded figures, exact split-conformal analysis, honest negative results, and zero repo/HTTP links.
 
 ---
 
