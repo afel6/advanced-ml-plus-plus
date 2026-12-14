@@ -14,6 +14,7 @@ FORBIDDEN_CV_TOKENS = (
     "GridSearchCV",
     "RandomizedSearchCV",
     "CalibratedClassifierCV",
+    "probability=True",
 )
 
 FORBIDDEN_SEPARATION_TOKENS = (
@@ -74,13 +75,15 @@ def test_notebook_execution_counts_outputs_and_required_sections():
     # No empty trailing cell
     assert "".join(cells[-1]["source"]).strip() != ""
 
-    # Author name, ID, and remaining [Section] placeholder in title cell
+    # Author name, ID, and section placeholder in title cell (zero leftover other student info)
     title_md = "".join(cells[0]["source"])
-    assert "Mohamed bendardf" in title_md
-    assert "229912053" in title_md
+    assert "Abdalraouf Alkabir" in title_md
+    assert "2309015482" in title_md
+    assert "[INSERT_ACTUAL_SECTION_BEFORE_EXPORT]" in title_md
+    assert "Mohamed bendardf" not in title_md
+    assert "229912053" not in title_md
     assert "[Full Name]" not in title_md
     assert "[Student ID]" not in title_md
-    assert "[Section]" in title_md
 
     # Sequential execution counts 1..N, non-empty outputs, zero error outputs
     code_cells = [c for c in cells if c["cell_type"] == "code"]
@@ -101,11 +104,13 @@ def test_notebook_execution_counts_outputs_and_required_sections():
 def test_report_md_and_pdf_have_no_repo_links_and_valid_pdf_header():
     root = NB_PATH.parent
     report_md_raw = (root / "REPORT.md").read_text(encoding="utf-8")
-    assert "Mohamed bendardf" in report_md_raw
-    assert "229912053" in report_md_raw
+    assert "Abdalraouf Alkabir" in report_md_raw
+    assert "2309015482" in report_md_raw
+    assert "[INSERT_ACTUAL_SECTION_BEFORE_EXPORT]" in report_md_raw
+    assert "Mohamed bendardf" not in report_md_raw
+    assert "229912053" not in report_md_raw
     assert "[Full Name]" not in report_md_raw
     assert "[Student ID]" not in report_md_raw
-    assert "[Section]" in report_md_raw
 
     report_md = report_md_raw.lower()
     assert "github.com" not in report_md

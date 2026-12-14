@@ -1,2 +1,2 @@
-selected_on_val,test_acc,test_macro_f1
-CNN 2,0.959,0.9588933646528088
+selected_on_val,test_acc,test_macro_prec,test_macro_rec,test_macro_f1
+CNN 2,0.959,0.9600102768577156,0.9588331995779722,0.9588933646528088

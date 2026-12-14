@@ -6,7 +6,7 @@
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-ee4c2c)
 ![Code style: Ruff](https://img.shields.io/badge/linter-ruff-261230)
 
-Complete COE305 Assignment II Core **plus** Beyond-the-Requirements (`+`) machine learning study (individual work by **Mohamed bendardf**, ID `229912053`) executed end-to-end on Google Colab **Tesla T4 GPU** (`538.1 s` / `8.97 min`) under a **strict zero-leakage, validation-only (zero cross-validation) protocol**.
+Complete COE305 Assignment II Core **plus** Beyond-the-Requirements (`+`) machine learning study (individual work by **Abdalraouf Alkabir**, ID `2309015482`) executed end-to-end on Google Colab **Tesla T4 GPU** (`567.7 s` / `9.46 min`) under a **strict zero-leakage, validation-only (zero cross-validation) protocol**.
 
 ---
 
@@ -25,7 +25,7 @@ Complete COE305 Assignment II Core **plus** Beyond-the-Requirements (`+`) machin
 ## Two Self-Contained Submission Files (`submission/`)
 
 1. **`submission/Advanced_ML_Plus_Plus.ipynb`** — Executed on Google Colab Tesla T4 (`10/10` code cells sequentially numbered `1..10`, all outputs and plots embedded, self-contained Cell 1 Colab bootstrap).
-2. **`submission/REPORT.pdf`** — Standalone report with cover page (`Mohamed bendardf`, `229912053`, `[Section]`), 100% Assignment II compliance matrix, all Core + Bonus tables and 10 embedded figures, exact split-conformal analysis, honest negative results, and zero repo/HTTP links.
+2. **`submission/REPORT.pdf`** — Standalone report with cover page (`Abdalraouf Alkabir`, `2309015482`, `[INSERT_ACTUAL_SECTION_BEFORE_EXPORT]`), 100% Assignment II compliance matrix, all Core + Bonus tables (including Macro Precision & Macro Recall) and 10 embedded figures, exact split-conformal analysis, honest negative results, and zero repo/HTTP links.
 
 ---
 

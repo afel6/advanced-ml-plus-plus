@@ -1,12 +1,12 @@
 # ADVANCED-ML-PLUS-PLUS — Complete COE305 Assignment II Core + Beyond-the-Requirements Report
 
-**Student:** `Mohamed bendardf`  
-**Student ID:** `229912053`  
-**Section:** `[Section]`  
+**Student:** `Abdalraouf Alkabir`  
+**Student ID:** `2309015482`  
+**Section:** `[INSERT_ACTUAL_SECTION_BEFORE_EXPORT]`  
 **Course:** COE305 — Machine Learning (Individual Deliverable: Complete Core Assignment II + Advanced Extensions)  
 **Submission Files:** (1) `Advanced_ML_Plus_Plus.ipynb` (executed with embedded outputs, 10/10 code cells) and (2) `REPORT.pdf` (this standalone report)  
 **Execution Hardware:** Google Colab Tesla T4 GPU (`PyTorch 2.14.1+cu130`, `Python 3.13.18`)  
-**Total Colab Runtime:** `538.1 s` (`8.97 min`)
+**Total Colab Runtime:** `567.7 s` (`9.46 min`)
 
 ---
 
@@ -83,16 +83,16 @@ All selections were performed strictly on the validation split and evaluated onc
 
 ### 5.2 Core Dry Bean ANN 1–6 Results (Requirements 1.2–1.6)
 
-| Model | Role / Config | Trainable Params | Epochs Run | Train Acc | Val Acc | Val Macro-F1 | Val Weighted-F1 | Train Time (s) |
+| Model | Role / Config | Params | Epochs | Val Acc | Val Macro Prec | Val Macro Rec | Val Macro-F1 | Time (s) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **ANN 1** | Baseline `(64, 64)` ReLU | 5,703 | 53 | 0.9373 | 0.9375 | 0.9464 | 0.9375 | 15.75 |
-| **ANN 2** | Depth `(64, 64, 64, 64)` ReLU | 14,023 | 53 | 0.9409 | 0.9361 | 0.9450 | 0.9359 | 18.31 |
-| **ANN 3** | Width `(128, 128)` ReLU | 19,591 | 68 | 0.9431 | 0.9394 | 0.9483 | 0.9394 | 18.68 |
-| **ANN 4** | Activation `(64, 64)` Sigmoid | 5,703 | 80 | 0.9317 | 0.9379 | 0.9458 | 0.9380 | 22.13 |
-| **ANN 5** | Activation `(64, 64)` Tanh *(selected)* | 5,703 | 69 | 0.9377 | **0.9405** | **0.9486** | **0.9404** | 19.30 |
-| **ANN 6** | Dropout `0.3` `(64, 64)` ReLU | 5,703 | 51 | 0.9351 | 0.9372 | 0.9462 | 0.9370 | 15.10 |
+| **ANN 1** | Baseline `(64, 64)` ReLU | 5,703 | 53 | 0.9375 | 0.9478 | 0.9452 | 0.9464 | 15.74 |
+| **ANN 2** | Depth `(64, 64, 64, 64)` ReLU | 14,023 | 53 | 0.9361 | 0.9464 | 0.9438 | 0.9450 | 18.08 |
+| **ANN 3** | Width `(128, 128)` ReLU | 19,591 | 68 | 0.9394 | **0.9499** | 0.9469 | 0.9483 | 19.15 |
+| **ANN 4** | Activation `(64, 64)` Sigmoid | 5,703 | 80 | 0.9379 | 0.9472 | 0.9444 | 0.9458 | 21.99 |
+| **ANN 5** | Activation `(64, 64)` Tanh *(selected)* | 5,703 | 69 | **0.9405** | 0.9495 | **0.9478** | **0.9486** | 18.77 |
+| **ANN 6** | Dropout `0.3` `(64, 64)` ReLU | 5,703 | 51 | 0.9372 | 0.9477 | 0.9450 | 0.9462 | 15.37 |
 
-**Single Test Evaluation of Val-Selected `ANN 5`:** Test Accuracy **`0.9266`**, Test Macro-F1 **`0.9364`**, Test Weighted-F1 **`0.9265`**.
+**Single Test Evaluation of Val-Selected `ANN 5`:** Test Accuracy **`0.9266`**, Test Macro Precision **`0.9382`**, Test Macro Recall **`0.9348`**, Test Macro-F1 **`0.9364`**, Test Weighted-F1 **`0.9265`**.
 
 *Table 1a Interpretation:*
 - **Depth (ANN 2 vs. ANN 1):** Doubling depth (`2 → 4` layers, `5,703 → 14,023` params) increased training accuracy (`0.9373 → 0.9409`) but slightly lowered validation Macro-F1 (`0.9464 → 0.9450`), indicating mild overfitting on 16 tabular features.
@@ -127,7 +127,7 @@ All selections were performed strictly on the validation split and evaluated onc
 *Figure 2 Interpretation:* MSE loss decreases steadily as `ReduceLROnPlateau` halves the learning rate across plateaus. Test predictions align tightly along the identity diagonal (`R² = 0.9129`), with residuals centered near zero and slightly wider variance above `50 MPa`.
 
 ### 5.4 Task 1 Bonus (`ANN+` Beyond the Requirements)
-- **Dry Bean `ANN+` (22 morphological features, 3-seed `ANN+_128_64_CE`):** Val Acc `0.9379`, Val Macro-F1 `0.9464`, Val ECE `0.0118` → Test Acc **`0.9251`**, Test Macro-F1 **`0.9363`**, Test ECE **`0.0138`**. Label smoothing (`0.05`) degraded validation Macro-F1 (`0.9451`) and ECE (`0.0538`). Engineered features `Log1p_Area` (#5, ΔF1 `0.0760`) and `Major_to_Minor_Axis` (#8, ΔF1 `0.0546`) ranked in the top-8 validation permutation importances.
+- **Dry Bean `ANN+` (22 morphological features, 3-seed `ANN+_128_64_CE`):** Val Acc `0.9379`, Val Macro Prec `0.9478`, Val Macro Rec `0.9451`, Val Macro-F1 `0.9464`, Val ECE `0.0118` → Test Acc **`0.9251`**, Test Macro Prec **`0.9380`**, Test Macro Rec **`0.9349`**, Test Macro-F1 **`0.9363`**, Test ECE **`0.0138`**. Label smoothing (`0.05`) degraded validation Macro-F1 (`0.9451`) and ECE (`0.0538`). Engineered features `Log1p_Area` (#5, ΔF1 `0.0760`) and `Major_to_Minor_Axis` (#8, ΔF1 `0.0546`) ranked in the top-8 validation permutation importances.
 
 ![Figure 3: Bonus Dry Bean ANN+ — Top 10 Validation Permutation Importance (Left) and Test Reliability Diagram (Right)](figures/bonus_t1_drybean_perm_ece.png)
 
@@ -148,34 +148,34 @@ All selections were performed strictly on the validation split and evaluated onc
 
 ### 6.1 Five-Kernel Comparison at `C = 1.0` (Requirement 2.1 & 2.4)
 
-| Kernel (`C = 1.0`) | Features | Support Vectors | Val Acc | Val BalAcc | Val F1 | Train Time (s) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `Linear` | 34 | 54 | 0.8286 | 0.7778 | 0.8776 | 0.0054 |
-| `Polynomial (deg = 2)` | 34 | 110 | 0.8571 | 0.8000 | 0.9000 | 0.0025 |
-| `Polynomial (deg = 3)` | 34 | 114 | 0.7143 | 0.6000 | 0.8182 | 0.0027 |
-| **`RBF (gamma = 'scale')`** *(best)* | 34 | **92** | **0.9571** | **0.9400** | **0.9677** | **0.0025** |
-| `Sigmoid (gamma = 'scale')` | 34 | 94 | 0.8714 | 0.8200 | 0.9091 | 0.0031 |
+| Kernel (`C = 1.0`) | Feats | SVs | Val Acc | Val Macro Prec | Val Macro Rec | Val Macro-F1 | Time (s) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `Linear` | 34 | 54 | 0.8286 | 0.8468 | 0.7778 | 0.7959 | 0.0057 |
+| `Polynomial (deg = 2)` | 34 | 110 | 0.8571 | 0.9091 | 0.8000 | 0.8250 | 0.0026 |
+| `Polynomial (deg = 3)` | 34 | 114 | 0.7143 | 0.8462 | 0.6000 | 0.5758 | 0.0025 |
+| **`RBF (gamma = 'scale')`** *(best)* | 34 | **92** | **0.9571** | **0.9688** | **0.9400** | **0.9520** | **0.0026** |
+| `Sigmoid (gamma = 'scale')` | 34 | 94 | 0.8714 | 0.9167 | 0.8200 | 0.8448 | 0.0033 |
 
 *Table 3a Interpretation:* The RBF kernel (`Val Acc 0.9571`, `Val F1 0.9677`) strongly outperformed Linear (`0.8286`), Polynomial (`0.8571` / `0.7143`), and Sigmoid (`0.8714`), reflecting smooth radial clustering of `"good"` ionospheric returns surrounded by scattered `"bad"` returns.
 
 ### 6.2 Four RBF `(C, gamma)` Pairs (Requirement 2.2 & 2.4)
 
-| RBF `(C, gamma)` Pair | Features | Support Vectors | Val Acc | Val BalAcc | Val F1 | Train Time (s) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `(C = 0.1, gamma = 'scale')` | 34 | 154 | 0.8714 | 0.8200 | 0.9091 | 0.0051 |
-| `(C = 10.0, gamma = 'scale')` | 34 | **57** | **0.9429** | **0.9289** | **0.9565** | **0.0021** |
-| `(C = 1.0, gamma = 0.01)` | 34 | 93 | 0.9286 | 0.9000 | 0.9474 | 0.0023 |
-| `(C = 1.0, gamma = 1.0)` | 34 | 186 | 0.6429 | 0.5000 | 0.7826 | 0.0038 |
+| RBF `(C, gamma)` Pair | Feats | SVs | Val Acc | Val Macro Prec | Val Macro Rec | Val Macro-F1 | Time (s) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `(C = 0.1, gamma = 'scale')` | 34 | 154 | 0.8714 | 0.9167 | 0.8200 | 0.8448 | 0.0056 |
+| `(C = 10.0, gamma = 'scale')` | 34 | **57** | **0.9429** | 0.9463 | **0.9289** | **0.9366** | **0.0024** |
+| `(C = 1.0, gamma = 0.01)` | 34 | 93 | 0.9286 | **0.9500** | 0.9000 | 0.9181 | 0.0024 |
+| `(C = 1.0, gamma = 1.0)` | 34 | 186 | 0.6429 | 0.3214 | 0.5000 | 0.3913 | 0.0040 |
 
 *Table 3b Interpretation:* Low `C = 0.1` forces a wide soft margin (`154` SVs out of 210 training points) that underfits (`0.8714`); high `C = 10` shrinks the margin (`57` SVs) with strong accuracy (`0.9429`) but slightly below `C = 1.0, scale` (`0.9571`). Small `γ = 0.01` yields a smooth boundary (`0.9286`), whereas large `γ = 1.0` creates hyper-local islands around every point (`186` SVs!), collapsing to majority-class prediction (`Val BalAcc 0.5000`).
 
 ### 6.3 Representation Experiments: Feature Selection & PCA Fit on Train Only (Requirement 2.3 & 2.4)
 
-| Representation (using Val-Selected `RBF C=1, scale`) | Features | Support Vectors | Val Acc | Test Acc | Test BalAcc | Test F1 | Train Time (s) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `All Features` | 34 | 92 | 0.9571 | 0.9577 | 0.9491 | 0.9677 | 0.0025 |
-| `SelectKBest (f_classif, val-selected k = 34)` | 34 | 92 | 0.9571 | 0.9577 | 0.9491 | 0.9677 | 0.0030 |
-| **`PCA (val-selected n = 20, 94.4% train var.)`** | **20** | **90** | **0.9571** | **0.9718** | **0.9600** | **0.9787** | 0.0027 |
+| Representation (`RBF C=1, scale`) | Feats | SVs | Val Acc | Test Acc | Test Macro Prec | Test Macro Rec | Test Macro-F1 | Time (s) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `All Features` | 34 | 92 | 0.9571 | 0.9577 | 0.9579 | 0.9491 | 0.9533 | 0.0028 |
+| `SelectKBest (val-sel k = 34)` | 34 | 92 | 0.9571 | 0.9577 | 0.9579 | 0.9491 | 0.9533 | 0.0041 |
+| **`PCA (n = 20, 94.4% train var.)`** | **20** | **90** | **0.9571** | **0.9718** | **0.9792** | **0.9600** | **0.9685** | 0.0025 |
 
 *Table 3c Interpretation:* Univariate ANOVA F-selection (`SelectKBest`) peaked at `k = 34` (retaining all features, since Ionosphere signal is multivariate). In contrast, **PCA (`n = 20` components capturing `94.4%` of training variance)** matched validation accuracy (`0.9571`) with 41% fewer dimensions and recorded `0.9718` test accuracy (`+1.41%`, 1 fewer error out of 71).
 
@@ -184,7 +184,7 @@ All selections were performed strictly on the validation split and evaluated onc
 *Figure 5 Interpretation:* Train-only PCA reaches ~95% variance around `n = 20` components, matching the validation plateau; the test confusion matrix shows only 3 errors for All Features (`68/71`).
 
 ### 6.4 Task 2 Bonus (`SVM+` Beyond the Requirements)
-- **Balanced RBF-SVM (`rbf_C0.5_cwbalanced`):** Val BalAcc `0.9489` → Test Acc **`0.9859` (`70/71`, Wilson 95% CI `[0.924, 0.998]`)**, Sensitivity **`1.000` (`[0.923, 1.000]`)**, Specificity **`0.960` (`[0.805, 0.993]`)**, BalAcc **`0.9800`**. Validation threshold tuning (Youden's $J$) selected `t* = -0.000` (confirming `class_weight='balanced'` already centered the margin). **Small-sample caution:** with $n_{\text{test}} = 71$ ($n_{\text{neg}} = 25$), Wilson 95% CIs overlap across `All Features` (`0.9577`), `PCA` (`0.9718`), and `SVM+` (`0.9859`).
+- **Balanced RBF-SVM (`rbf_C0.5_cwbalanced`):** Val BalAcc `0.9489` → Test Acc **`0.9859` (`70/71`, Wilson 95% CI `[0.924, 0.998]`)**, Test Macro Prec **`0.9894`**, Test Macro Rec **`0.9800`**, Test Macro-F1 **`0.9844`**, Sensitivity **`1.000` (`[0.923, 1.000]`)**, Specificity **`0.960` (`[0.805, 0.993]`)**. Validation threshold tuning (Youden's $J$) selected `t* = -0.000` (confirming `class_weight='balanced'` already centered the margin). **Small-sample caution:** with $n_{\text{test}} = 71$ ($n_{\text{neg}} = 25$), Wilson 95% CIs overlap across `All Features` (`0.9577`), `PCA` (`0.9718`), and `SVM+` (`0.9859`).
 
 ![Figure 6: Bonus Ionosphere SVM+ — Validation Sensitivity/Specificity Trade-off (Left) and Top 10 Permutation Importance (Right)](figures/bonus_t2_ionosphere_diagnostics.png)
 
@@ -209,13 +209,13 @@ Each scratch CNN stacks convolutional blocks of `Conv2d(3×3, stride=1, padding=
 
 ### 7.2 Core CNN 1–3 Matrix, Curves & Feature Maps (Requirements 3.2, 3.3, 3.5, 3.6)
 
-| Model | Role | Trainable Params | Final Train Acc | Val Acc | Train Time (s, T4) |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **CNN 1** | 2 blocks `(16, 32)` — Baseline | 7,562 | 0.8318 | 0.8360 | 6.68 |
-| **CNN 2** | 3 blocks `(16, 32, 64)` — Deeper *(selected)* | 28,106 | 0.9833 | **0.9625** | **4.95** |
-| **CNN 3** | 2 blocks `(32, 64)` — Wider | 23,626 | 0.8700 | 0.8710 | 5.53 |
+| Model | Role | Params | Val Acc | Val Macro Prec | Val Macro Rec | Val Macro-F1 | Train Time (s) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **CNN 1** | 2 blocks `(16, 32)` — Baseline | 7,562 | 0.8360 | 0.8376 | 0.8335 | 0.8341 | 6.28 |
+| **CNN 2** | 3 blocks `(16, 32, 64)` — Deeper *(selected)* | 28,106 | **0.9625** | **0.9628** | **0.9624** | **0.9623** | **5.49** |
+| **CNN 3** | 2 blocks `(32, 64)` — Wider | 23,626 | 0.8710 | 0.8750 | 0.8690 | 0.8699 | 5.56 |
 
-**Single Test Evaluation of Val-Selected `CNN 2`:** Test Accuracy **`0.9590`**, Test Macro-F1 **`0.9589`**.
+**Single Test Evaluation of Val-Selected `CNN 2`:** Test Accuracy **`0.9590`**, Test Macro Precision **`0.9600`**, Test Macro Recall **`0.9588`**, Test Macro-F1 **`0.9589`**.
 
 *Table 4b Interpretation:*
 - **Depth (CNN 2 vs. CNN 1):** Adding a third conv+pool block boosted validation accuracy by **`+12.65%`** (`0.8360 → 0.9625`) with faster wall-clock time (`4.95 s`), because a 2-block CNN followed directly by Global Average Pooling loses spatial position too early (pooling a `7×7` map discards top-vs-bottom stroke geometry!).
@@ -229,19 +229,19 @@ Each scratch CNN stacks convolutional blocks of `Conv2d(3×3, stride=1, padding=
 
 ### 7.3 Core Frozen-Feature Heads on `CNN 2` Embeddings (Requirement 3.4)
 
-| Classification Head (`64`-d Frozen `CNN 2` GAP Features) | Val Acc | Test Acc | Test Macro-F1 | Train Time (s) |
-| :--- | :---: | :---: | :---: | :---: |
-| **`Core RBF-SVM (C = 10.0)`** *(val-selected)* | **0.9685** | **0.9685** | **0.9683** | **1.90** |
-| `Bonus Logistic Regression (C = 0.1)` | 0.9685 | 0.9615 | 0.9612 | 2.68 |
-| `Core ANN (128, 64)` | 0.9645 | **0.9700** | **0.9698** | 3.98 |
-| `Core Random Forest (depth = 15)` | 0.9500 | 0.9480 | 0.9476 | 17.28 |
+| Classification Head (`64`-d Frozen `CNN 2` GAP Features) | Val Acc | Test Acc | Test Macro Prec | Test Macro Rec | Test Macro-F1 | Time (s) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`Core RBF-SVM (C = 10.0)`** *(val-selected)* | **0.9685** | **0.9685** | **0.9686** | **0.9682** | **0.9683** | **2.09** |
+| `Bonus Logistic Regression (C = 0.1)` | 0.9685 | 0.9615 | 0.9616 | 0.9613 | 0.9612 | 1.37 |
+| `Core ANN (128, 64)` | 0.9645 | **0.9700** | **0.9700** | **0.9698** | **0.9698** | 4.73 |
+| `Core Random Forest (depth = 15)` | 0.9500 | 0.9480 | 0.9479 | 0.9477 | 0.9476 | 17.04 |
 
 *Table 4c Interpretation:* Replacing `CNN 2`'s `Dense(64)` head with a frozen-feature `RBF-SVM` (`val-selected`, `Test Acc 0.9685`) improved test accuracy by `+0.95%` over end-to-end `CNN 2` (`0.9590`); among pre-specified heads, `Core ANN (128, 64)` recorded the highest observed test accuracy (`0.9700`, not used for selection).
 
 ### 7.4 Task 3 Bonus (`CNN+` & `Frozen-Feature+` Beyond the Requirements)
 - **Validation Ablation (`MNISTConvNet`, `140,778` params, BatchNorm, 25 epochs on T4):** `CNN+_Aug_LS0.05` (digit-safe affine augmentation ±12°/±10%/0.9–1.1, **no flips**, label smoothing `0.05`) led validation at **`0.9930`** (ECE `0.0465`, `76.8 s`), outperforming `CNN+_Aug_Mixup0.2_LS0.05` (`0.9900`, ECE `0.0938`) and `CNN+_Plain` (`0.9890`, ECE `0.0048`, `12.3 s`).
-- **Single Test Evaluation & Efficiency:** Single-pass **`0.9905`** (`+3.15%` over Core `CNN 2`!), ECE `0.0425`, **`0.028 ms/sample`** vs. 5-shift TTA `0.9900`, ECE `0.0433`, `0.128 ms/sample` (`4.5×` slower, 1 extra error).
-- **Bonus Frozen-Feature+ (`128`-d `CNN+` embeddings):** Val-selected `RBF-SVM (C=1.0)` recorded `Val Acc 0.9945` / `Test Acc 0.9890` (`0.34 s`); among pre-specified heads, `ANN (MLP 128)` (`4.19 s`) and the `0.14 s` bonus `Logistic Regression (C=0.1)` linear probe both recorded `0.9900` test accuracy (`Random Forest`: `0.9885`).
+- **Single Test Evaluation & Efficiency:** Single-pass **`0.9905`** (Macro Prec `0.9905`, Macro Rec `0.9905`, Macro-F1 `0.9905`, `+3.15%` over Core `CNN 2`!), ECE `0.0425`, **`0.031 ms/sample`** vs. 5-shift TTA `0.9900` (Macro Prec `0.9901`, Macro Rec `0.9900`, Macro-F1 `0.9900`), ECE `0.0433`, `0.131 ms/sample` (`4.3×` slower, 1 extra error).
+- **Bonus Frozen-Feature+ (`128`-d `CNN+` embeddings):** Val-selected `RBF-SVM (C=1.0)` recorded `Val Acc 0.9945` / `Test Acc 0.9890` (Macro Prec `0.9891`, Macro Rec `0.9889`, Macro-F1 `0.9890`, `0.41 s`); among pre-specified heads, `ANN (MLP 128)` (`5.23 s`, Macro Prec/Rec/F1 `0.9900`/`0.9900`/`0.9900`) and bonus `Logistic Regression (C=0.1)` (`0.82 s`, Macro Prec/Rec/F1 `0.9901`/`0.9900`/`0.9900`) both recorded `0.9900` test accuracy (`Random Forest`: `0.9885`, Macro Prec/Rec/F1 `0.9885`/`0.9885`/`0.9885`).
 
 ![Figure 10: Bonus MNIST CNN+ Grad-CAM Saliency Maps — Correct Predictions (Top) vs. Errors (Bottom)](figures/bonus_t3_mnist_gradcam.png)
 
@@ -278,7 +278,7 @@ Each scratch CNN stacks convolutional blocks of `Conv2d(3×3, stride=1, padding=
 | **Self-Check Total** | **100** | **100** | **Internal self-assessment only; actual grading is at the instructor's discretion.** |
 
 ### 9.3 Verification & Reproducibility Evidence
-- **Notebook Integrity:** `Advanced_ML_Plus_Plus.ipynb` executed end-to-end on Google Colab Tesla T4 (`538.1 s` / `8.97 min`), `10` code cells with sequential execution counts `1..10`, all outputs embedded, `0` errors, self-contained Colab bootstrap in Cell 1.
+- **Notebook Integrity:** `Advanced_ML_Plus_Plus.ipynb` executed end-to-end on Google Colab Tesla T4 (`567.7 s` / `9.46 min`), `10` code cells with sequential execution counts `1..10`, all outputs embedded, `0` errors, self-contained Colab bootstrap in Cell 1.
 - **Automated Quality Gates:** `ruff check src tests` (`All checks passed!`), `pytest` unit & protocol suite (splits/stratification, zero-leakage fit-on-train, Core ANN 1–6 & Core CNN 1–3 shapes/feature maps, exact split-conformal intervals, notebook sequential counts/no-CV/separation, zero HTTP/repo links in `REPORT.md`/`REPORT.pdf`), and CI workflow passing on push.
 
 ---
