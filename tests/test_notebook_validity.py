@@ -126,3 +126,56 @@ def test_report_md_and_pdf_have_no_repo_links_and_valid_pdf_header():
     report_pdf = root / "REPORT.pdf"
     assert report_pdf.exists() and report_pdf.stat().st_size > 10_000
     assert report_pdf.read_bytes()[:5] == b"%PDF-"
+
+    # Required report section order: Requirements Met -> Beyond the Requirements — Why -> Doctor Discussion
+    idx_req = report_md_raw.index("## 3. Requirements Met")
+    idx_bey = report_md_raw.index("## 8. Beyond the Requirements — Why")
+    idx_doc = report_md_raw.index("## 9. Doctor Discussion")
+    assert idx_req < idx_bey < idx_doc
+
+
+def test_readme_title_author_domains_and_no_course_headings():
+    root = NB_PATH.parent
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    lines = readme.splitlines()
+    assert lines[0].strip() == "# Reliable Prediction Lab"
+    assert "Abdalraouf Alkabir" in readme
+    assert "afel6/reliable-prediction-lab" in readme
+
+    headings = [ln for ln in lines if ln.startswith("#")]
+    for h in headings:
+        assert "coe305" not in h.lower(), f"Course code in README heading: {h}"
+        assert "assignment" not in h.lower(), f"Course assignment wording in README heading: {h}"
+
+    for sec in (
+        "## Overview",
+        "## Problem Domains",
+        "## Reliability Methods",
+        "## Baseline vs. Beyond Results",
+        "## Repository Structure",
+        "## How to Run",
+        "## Reproducibility",
+        "## Author",
+    ):
+        assert sec in readme, f"Missing required README section: {sec}"
+
+
+def test_spec_lock_core_csv_configs_present():
+    res = NB_PATH.parent / "results"
+    db_csv = (res / "core_t1_drybean_ann1_6.csv").read_text(encoding="utf-8")
+    co_csv = (res / "core_t1_concrete_ann1_6.csv").read_text(encoding="utf-8")
+    for k in range(1, 7):
+        assert f"ANN {k}," in db_csv
+        assert f"ANN {k}," in co_csv
+
+    k_csv = (res / "core_t2_svm_kernels.csv").read_text(encoding="utf-8")
+    for token in ("Linear (C=1)", "Poly deg=2 (C=1)", "Poly deg=3 (C=1)", "RBF (C=1, scale)", "Sigmoid (C=1, scale)"):
+        assert token in k_csv
+
+    rbf_csv = (res / "core_t2_svm_rbf_grid.csv").read_text(encoding="utf-8")
+    for token in ("RBF (C=0.1, scale)", "RBF (C=10, scale)", "RBF (C=1, g=0.01)", "RBF (C=1, g=1.0)"):
+        assert token in rbf_csv
+
+    cnn_csv = (res / "core_t3_cnn1_3_metrics.csv").read_text(encoding="utf-8")
+    for k in range(1, 4):
+        assert f"CNN {k}," in cnn_csv

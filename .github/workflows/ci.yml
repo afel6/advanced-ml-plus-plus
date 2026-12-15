@@ -1,4 +1,4 @@
-name: CI — Lint, Unit Tests & Notebook Validation
+name: Reliable Prediction Lab — CI
 
 on:
   push:

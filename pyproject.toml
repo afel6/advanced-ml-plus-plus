@@ -1,7 +1,7 @@
 [project]
-name = "advanced-ml-plus-plus"
+name = "reliable-prediction-lab"
 version = "0.1.0"
-description = "Beyond-baseline tabular, kernel, and vision ML experiments with strict validation-only selection and zero-leakage preprocessing."
+description = "Reliable prediction ML lab: zero-leakage tabular, kernel, and vision baselines plus calibration, split-conformal intervals, thresholding, ensembling, and explainability."
 readme = "README.md"
 requires-python = ">=3.10"
 

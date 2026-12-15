@@ -37,9 +37,10 @@ All selections were performed strictly on the validation split and evaluated onc
 5. Task 1 — Artificial Neural Networks: Core (1.1–1.6) + Bonus `ANN+`
 6. Task 2 — Support Vector Machines: Core (2.1–2.5) + Bonus `SVM+`
 7. Task 3 — Convolutional Neural Networks & Frozen Features: Core (3.1–3.6) + Bonus `CNN+`
-8. Beyond the Requirements: Rationale, Measured Effects (Including Negative Results) & Understanding
-9. Challenges, Verification Appendix & Author Self-Assessment
-10. References & Topic-Research Citations
+8. Beyond the Requirements — Why (Problem, Choice, Measured Effect & Understanding)
+9. Doctor Discussion
+10. Challenges, Verification Appendix & Author Self-Assessment
+11. References & Topic-Research Citations
 
 ---
 
@@ -177,7 +178,7 @@ All selections were performed strictly on the validation split and evaluated onc
 | `SelectKBest (val-sel k = 34)` | 34 | 92 | 0.9571 | 0.9577 | 0.9579 | 0.9491 | 0.9533 | 0.0041 |
 | **`PCA (n = 20, 94.4% train var.)`** | **20** | **90** | **0.9571** | **0.9718** | **0.9792** | **0.9600** | **0.9685** | 0.0025 |
 
-*Table 3c Interpretation:* Univariate ANOVA F-selection (`SelectKBest`) peaked at `k = 34` (retaining all features, since Ionosphere signal is multivariate). In contrast, **PCA (`n = 20` components capturing `94.4%` of training variance)** matched validation accuracy (`0.9571`) with 41% fewer dimensions and recorded `0.9718` test accuracy (`+1.41%`, 1 fewer error out of 71).
+*Table 3c Interpretation:* Univariate ANOVA F-selection (`SelectKBest`) peaked at `k = 34` (retaining all features, since Ionosphere signal is multivariate). In contrast, **PCA (`n = 20` components capturing `94.4%` of training variance)** matched validation accuracy (`0.9571`) with 41% fewer dimensions and recorded `0.9718` test accuracy (`69/71`, Wilson 95% CI `[0.903, 0.992]`) vs. `All Features` `0.9577` (`68/71`, Wilson 95% CI `[0.883, 0.985]`). *(Note: Core SVM ROC-AUC was not logged during the Colab T4 execution and is therefore not estimated post hoc; all reported metrics trace strictly to saved Colab outputs.)*
 
 ![Figure 5: Ionosphere Core SVM — Train PCA Variance (Left), Val Acc vs Features/Components (Center), Core Test Confusion Matrix (Right)](figures/core_t2_ionosphere_svm_pca_cm.png)
 
@@ -249,26 +250,43 @@ Each scratch CNN stacks convolutional blocks of `Conv2d(3×3, stride=1, padding=
 
 ---
 
-## 8. Beyond the Requirements: Rationale, Measured Effects & Scientific Understanding
+## 8. Beyond the Requirements — Why
 
-| Bonus Addition | Why Done | Measured Effect (vs. Core on This Split) | Understanding Gained (Beyond Scores) |
-| :--- | :--- | :--- | :--- |
-| **Morphological Ratios (6)** *(Dry Bean)* | Capture scale-invariant seed geometry. | `Log1p_Area` (#5) & `Major_to_Minor_Axis` (#8) in top-8 perm. importance; Test Macro-F1 `0.9363` vs Core `0.9364`. | Reveals which geometric invariants drive class separation. |
-| **Civil-Engineering Ratios + `log1p(Age)` + Huber Loss** *(Concrete)* | Encode Abrams' water/cement law & outlier robustness. | Cut Test RMSE from Core `4.869` → **`4.192 MPa`** (`R² 0.9129 → 0.9355`). | Aligning features/loss with domain physics beats architecture tweaking alone. |
-| **Exact Split-Conformal Intervals** *(Concrete)* | Obtain finite-sample coverage guarantees without touching test. | Raw 3-seed `±1.96σ`: `37.4%` cov (`3.69 MPa`). Split-conformal (`α=0.05`, `q_level=197/206`): **`97.6%` cov (`20.80 MPa` width)**. | Separates epistemic seed disagreement from total predictive uncertainty (Lei et al., 2018). |
-| **Balanced `SVM+`, Threshold Curve & Wilson CIs** *(Ionosphere)* | Address class imbalance & quantify small-sample uncertainty. | Test Acc `0.9859` `[0.924, 0.998]` vs Core `0.9577`; `t* = -0.000`. | Shows `class_weight='balanced'` already centers the boundary and exposes `18.8`-pt CI width at $n_{\text{neg}}=25$. |
-| **Digit-Safe Aug + LS + Mixup + 5-Shift TTA + Grad-CAM** *(MNIST)* | Test vision regularization, invariance & explainability. | Aug+LS boosted Test Acc `0.9590 → 0.9905`; **Negative:** Mixup (`0.9900`, ECE `0.0938`) & TTA (`0.9900`, `4.5×` slower) did not help; LS raised ECE (`0.0425`). | Proves accuracy–calibration trade-offs, short-horizon Mixup limits, and redundancy of shift-TTA after shift-augmented training. |
+Every extension beyond the locked baseline was chosen to answer a concrete scientific or deployment reliability question — not merely to chase marginal accuracy bumps. Each row below states the problem addressed, why the method was chosen, its measured effect (including negative and neutral results), and what it teaches about the model beyond headline accuracy:
+
+| Extension | Problem Addressed | Why Chosen | Measured Effect (Including Negative Results) | Benefit to Understanding (Beyond Score) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Morphological Ratios (6)** *(Dry Bean)* | Raw pixel area/perimeter scales nonlinearly across varieties. | Row-wise scale-invariant ratios (`Log1p_Area`, `Major_to_Minor_Axis`, convexity deficit) add zero cross-sample leakage. | `Log1p_Area` (#5) & `Major_to_Minor_Axis` (#8) in top-8 perm. importance; Test Acc `0.9251` vs Core `0.9266` (neutral/slight dip). | Shows which physical invariants drive class separation vs. redundant correlated measurements. |
+| **Civil-Engineering Ratios + `log1p(Age)` + Huber Loss** *(Concrete)* | Raw mix masses ignore Abrams' water/cement law, and MSE over-penalizes curing outliers. | Water/binder ratios encode hydration physics; Huber (`δ=5`) bounds outlier gradients while staying smooth near zero. | Cut Test RMSE from Core `4.869` → **`4.192 MPa`** (`R² 0.9129 → 0.9355`). | Demonstrates that domain-aligned features and loss design outweigh architectural depth on small tabular regression. |
+| **3-Seed Ensembles + Exact Split-Conformal Intervals** *(Dry Bean, Concrete)* | Single seeds hide optimization variance, and point predictions carry no reliability guarantee. | 3 seeds (`[42, 102, 202]`) measure epistemic disagreement; split-conformal (`α=0.05`, `q_level=197/206`) gives finite-sample coverage under exchangeability. | Concrete raw `±1.96σ` covered only **`37.4%`** (`3.69 MPa`); exact split-conformal achieved **`97.6%`** (`20.80 MPa`). Dry Bean ensemble improved Val ECE (`0.0134 → 0.0118`). | Separates epistemic seed disagreement from total predictive uncertainty (Lei et al., 2018). |
+| **Label Smoothing & Class Weights** *(Dry Bean, MNIST)* | Overconfident logits and class imbalance can distort probability calibration and minority recall. | Standard logit regularizers requiring zero extra inference cost. | **Mixed/Negative:** Dry Bean LS hurt Val F1 (`0.9451`) & ECE (`0.0538`); MNIST LS boosted Val Acc (`0.9930`) but raised Test ECE (`0.0425` vs plain `0.0048`). | Exposes an explicit accuracy–calibration trade-off: soft targets cap confidence near `0.95` even when accuracy exceeds `99%`. |
+| **Balanced `SVM+`, Validation Threshold Curve & Wilson CIs** *(Ionosphere)* | Imbalanced small-sample radar ($n_{\text{test}}=71$) makes point accuracy misleading. | `class_weight='balanced'` + Youden's $J$ validation sweep + exact Wilson 95% CIs avoid CV-based Platt leakage. | Test Acc `0.9859` `[0.924, 0.998]` vs Core `0.9577` `[0.883, 0.985]`; optimal threshold `t* = -0.000` (neutral). | Confirms `class_weight='balanced'` already centers the margin and reveals `18.8`-pt specificity CI width at $n_{\text{neg}}=25$. |
+| **Digit-Safe Aug, Mixup, 5-Shift TTA & Grad-CAM** *(MNIST)* | Small vision splits (6k train) risk overfitting; black-box CNNs hide failure modes. | Affine transforms without flips preserve digit semantics; Mixup & TTA test extra regularization/invariance; Grad-CAM audits spatial attention. | Aug+LS boosted Test Acc `0.9590 → 0.9905`; **Negative:** Mixup (`0.9900`, ECE `0.0938`) & 5-shift TTA (`0.9900`, `4.3×` slower) did not help. | Shows short-horizon Mixup under-convergence, TTA redundancy after shift-augmented training, and stroke-level error causes. |
+| **Efficiency Profiling & Bonus Linear Probe** *(MNIST, Frozen+)* | Accuracy alone ignores training/latency budgets and representation geometry. | Logging params/ms/sample + multinomial Logistic Regression probes linear separability of frozen embeddings. | `0.82 s` Logistic Regression on 128-d `CNN+` embeddings matched `0.9900` test accuracy (`0.031 ms/sample` single-pass CNN+). | Quantifies deployment cost and confirms that `CNN+` learns nearly linearly separable digit representations. |
 
 ---
 
-## 9. Challenges, Verification Appendix & Author Self-Assessment
+## 9. Doctor Discussion
 
-### 9.1 Challenges & Threats to Validity
+Dear Doctor,
+
+Building the locked baseline first and then layering reliability extensions on top of identical 60/20/20 (`seed = 42`) splits revealed several insights that would have been invisible from headline accuracy alone:
+
+1. **What the Baseline Showed:** Across both tabular ANN tasks (Dry Bean and Concrete), smooth zero-centered `Tanh` (`ANN 5`) outperformed `ReLU` and `Sigmoid` on validation (`Sigmoid` consistently stalled at the epoch ceiling due to vanishing gradients), while `0.3` dropout helped regularize Dry Bean (`8,166` train rows) but clearly underfit Concrete (`618` train rows). On Ionosphere, `RBF` (`C=1, scale`) beat linear/polynomial/sigmoid kernels and exposed how `gamma = 1.0` collapses into 186 support vectors (severe local memorization), while train-only `PCA (n=20)` retained `94.4%` variance and improved test accuracy. On MNIST, the largest single baseline jump came from adding a third convolutional block before Global Average Pooling (`CNN 2`: `0.9625` vs `CNN 1`: `0.8360` and `CNN 3`: `0.8710`), showing that receptive-field depth before spatial collapse matters far more than channel width.
+2. **What the Beyond-Requirements Layer Added:** Domain physics + Huber loss + 3-seed ensembling cut Concrete test RMSE by `0.677 MPa` (`4.869 → 4.192 MPa`) and exact split-conformal calibration turned a dangerously under-covering raw spread (`37.4%`) into a valid `97.6%`-coverage interval (`20.80 MPa` width). BatchNorm + digit-safe augmentation lifted MNIST test accuracy from `0.9590` to `0.9905` and produced 128-d embeddings where a `0.82 s` linear probe matched `99.00%`. Equally important were the honest negative findings: label smoothing degraded calibration (ECE) on both Dry Bean and MNIST, Mixup under-converged in 25 epochs, and 5-shift TTA slowed inference `4.3×` while adding an error.
+3. **Limitations & Honest Uncertainty:** Because cross-validation is strictly forbidden by protocol, every number reflects a **single 60/20/20 split (`seed = 42`)**. On Ionosphere ($n_{\text{test}} = 71$, only 25 negative returns), the `1`–`3` sample differences between All Features (`0.9577`), PCA (`0.9718`), and balanced `SVM+` (`0.9859`) all lie inside overlapping Wilson 95% confidence intervals and cannot be claimed as statistically decisive. Similarly, Concrete split-conformal coverage (`97.6%`) is a finite-sample estimate relying on validation/test exchangeability.
+4. **What Would Be Done Next:** Given more compute and a relaxed protocol, the highest-value next steps would be (a) post-hoc validation temperature scaling to recover calibration after label smoothing without losing accuracy, (b) heteroscedastic conformalized quantile regression (CQR) on Concrete so intervals narrow for low-strength mixes (`<40 MPa`) and widen only above `40 MPa`, and (c) multi-seed repeated holdout splits on small datasets like Ionosphere to separate true model gains from split noise.
+
+---
+
+## 10. Challenges, Verification Appendix & Author Self-Assessment
+
+### 10.1 Challenges & Threats to Validity
 1. **Single-Split Variance:** Zero cross-validation ensures strict protocol parity, but single 60/20/20 splits carry finite-sample variance (especially Ionosphere $n_{\text{test}}=71$ where 1 error = `1.41%` accuracy).
 2. **GAP Spatial Bottleneck in Shallow CNNs:** Core `CNN 1` (`0.8360`) and `CNN 3` (`0.8710`) lost spatial structure when applying Global Average Pooling after only 2 pooling blocks; adding a 3rd block (`CNN 2`, `0.9625`) resolved this.
 3. **Accuracy vs. Calibration Trade-Off:** Label smoothing improved MNIST generalization (`0.9930` val) while inducing mild under-confidence (`Test ECE = 0.0425`).
 
-### 9.2 Author Self-Assessment Against Official COE305 Assignment II Rubric (Self-Check Only — Not a Guaranteed Course Grade)
+### 10.2 Author Self-Assessment Against Official COE305 Assignment II Rubric (Self-Check Only — Not a Guaranteed Course Grade)
 
 | Rubric Section | Max Pts | Self-Check | Evidence |
 | :--- | :---: | :---: | :--- |
@@ -277,13 +295,13 @@ Each scratch CNN stacks convolutional blocks of `Conv2d(3×3, stride=1, padding=
 | **Task 3: CNN & Frozen Features (3.1–3.6 + Bonus CNN+)** | 40 | **40** | Mechanics & layer-by-layer shapes/params, CNN 1–3 matrix & timing, architecture diagram, feature maps, loss/acc/LR/CM plots, Frozen ANN`(128,64)`/SVM/RF, PLUS BatchNorm `CNN+`, digit-safe aug, Mixup/LS, TTA, Grad-CAM, ECE, efficiency & Frozen+. |
 | **Self-Check Total** | **100** | **100** | **Internal self-assessment only; actual grading is at the instructor's discretion.** |
 
-### 9.3 Verification & Reproducibility Evidence
+### 10.3 Verification & Reproducibility Evidence
 - **Notebook Integrity:** `Advanced_ML_Plus_Plus.ipynb` executed end-to-end on Google Colab Tesla T4 (`567.7 s` / `9.46 min`), `10` code cells with sequential execution counts `1..10`, all outputs embedded, `0` errors, self-contained Colab bootstrap in Cell 1.
 - **Automated Quality Gates:** `ruff check src tests` (`All checks passed!`), `pytest` unit & protocol suite (splits/stratification, zero-leakage fit-on-train, Core ANN 1–6 & Core CNN 1–3 shapes/feature maps, exact split-conformal intervals, notebook sequential counts/no-CV/separation, zero HTTP/repo links in `REPORT.md`/`REPORT.pdf`), and CI workflow passing on push.
 
 ---
 
-## 10. References & Topic-Research Citations
+## 11. References & Topic-Research Citations
 
 1. **ANNs, Activations, Dropout & Optimization:** Rumelhart, D. E., Hinton, G. E., & Williams, R. J. (1986). Learning representations by back-propagating errors. *Nature*, 323, 533–536. Nair, V., & Hinton, G. E. (2010). Rectified linear units improve restricted Boltzmann machines. *ICML*. Srivastava, N., Hinton, G., Krizhevsky, A., Sutskever, I., & Salakhutdinov, R. (2014). Dropout: A simple way to prevent neural networks from overfitting. *JMLR*, 15, 1929–1958. Kingma, D. P., & Ba, J. (2015). Adam: A method for stochastic optimization. *ICLR*. Ioffe, S., & Szegedy, C. (2015). Batch Normalization. *ICML*.
 2. **SVMs, Kernels & PCA:** Cortes, C., & Vapnik, V. (1995). Support-vector networks. *Machine Learning*, 20(3), 273–297. Schölkopf, B., & Smola, A. J. (2002). *Learning with Kernels*. MIT Press. Jolliffe, I. T. (2002). *Principal Component Analysis*. Springer.
